@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test, beforeEach } from 'node:test';
 import { runInThisContext } from 'node:vm';
 
-const source = readFileSync(new URL('../api.js', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../src/api.js', import.meta.url), 'utf8');
 
 globalThis.document = { cookie: 'a=b; JSESSIONID="ajax:123"; c=d' };
 let calls, replies;

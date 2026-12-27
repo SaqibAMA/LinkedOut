@@ -12,10 +12,20 @@ Everyone in these pictures is made up.
 
 ## Try it without LinkedIn
 
-Clone the repo and open `demo.html`. It runs the real UI on mock people, with no extension and no network.
+Clone the repo and open `demo/index.html`. It runs the real UI on mock people, with no extension and no network.
 Add `?fail=remove` or `?fail=list` to the URL to see the error screens.
 
 ## Installing it
+
+**Point your agent at [AGENTS.md](AGENTS.md).** Paste this into Claude Code, Codex, Cursor or whatever you use:
+
+```
+Set up LinkedOut for me. Follow the Setup section of https://raw.githubusercontent.com/SaqibAMA/linkedout/main/AGENTS.md
+```
+
+It clones the repo, tells you what to click in Chrome and helps if something breaks.
+
+### By hand
 
 1. Clone this repo.
 2. Open `chrome://extensions` and turn on **Developer mode**.
@@ -60,13 +70,22 @@ npm run demo
 ```
 
 `npm test` loads the real extension in Chromium and answers every linkedin.com request with a fake, so it never touches the real site.
-`npm run demo` records `demo.html` and rebuilds everything in `docs/`. It needs `ffmpeg`.
+`npm run demo` records `demo/index.html` and rebuilds everything in `docs/`. It needs `ffmpeg`.
 
 ## Layout
 
-- `app.js`, `app.css`: the deck, swiping, undo and saved progress
-- `api.js`: the LinkedIn calls. When something breaks, look here first
-- `background.js`: the toolbar button
-- `demo.html`: mock people for the demo
-- `test/`: the parser checks and the Playwright tests
-- `scripts/record-demo.mjs`: records the GIF and pictures
+```
+AGENTS.md          setup and code instructions for agents
+manifest.json      load the folder containing this in Chrome
+src/
+  background.js    the toolbar button
+  app.js, app.css  the deck, swiping, undo and saved progress
+  api.js           the LinkedIn calls. When something breaks, look here first
+demo/
+  index.html       the real UI on mock people
+  record.mjs       records the GIF and pictures into docs/
+test/
+  api.test.mjs         parsing and removal checks
+  extension.test.mjs   the real extension against a fake LinkedIn
+docs/              pictures for this README
+```

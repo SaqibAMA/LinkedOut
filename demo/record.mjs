@@ -13,7 +13,7 @@ const browser = await chromium.launch();
 const started = Date.now();
 const context = await browser.newContext({ viewport: size, recordVideo: { dir: videoDir, size } });
 const page = await context.newPage();
-await page.goto(new URL('../demo.html', import.meta.url).href);
+await page.goto(new URL('index.html', import.meta.url).href);
 await page.locator('dialog').evaluate((dialog) => {
   const cursor = document.createElement('div');
   cursor.style.cssText =

@@ -1,7 +1,7 @@
 const CONNECTIONS_URL = 'https://www.linkedin.com/mynetwork/invite-connect/connections/';
 
 async function openSwiper(tabId) {
-  await chrome.scripting.executeScript({ target: { tabId }, files: ['api.js', 'app.js'] });
+  await chrome.scripting.executeScript({ target: { tabId }, files: ['src/api.js', 'src/app.js'] });
   await chrome.scripting.executeScript({
     target: { tabId },
     func: () => globalThis.LinkedInSwipe.toggle(),

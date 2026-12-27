@@ -82,7 +82,7 @@
     </dialog>`;
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = globalThis.chrome?.runtime?.getURL ? chrome.runtime.getURL('app.css') : 'app.css';
+  stylesheet.href = globalThis.chrome?.runtime?.getURL ? chrome.runtime.getURL('src/app.css') : '../src/app.css';
   root.prepend(stylesheet);
   document.documentElement.append(host);
 
