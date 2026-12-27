@@ -2,6 +2,11 @@
 
 Swipe through your LinkedIn connections. Right to keep, left to remove.
 
+> [!CAUTION]
+> **Using this can get your LinkedIn account restricted or permanently banned.**
+> LinkedIn's terms prohibit tools like this. The more people you remove in one go, the more you stand out, and there is no daily cap to stop you.
+> Don't use it on an account you can't afford to lose.
+
 ![Swiping through mock connections, undoing a removal and reaching the end of the deck](docs/demo.gif)
 
 | The card | Keep | Changed your mind | Done |
@@ -44,7 +49,7 @@ Dragging and the buttons work too. The name on a card opens their profile.
 ## Before you swipe
 
 - **Removals are real.** LinkedIn has no undo, so each one waits 5 seconds before it is sent. After that, you'd have to send a new invite.
-- **Your account is at risk.** LinkedIn's terms prohibit tools like this, and it can restrict accounts that use them. Removals go out at least 2 seconds apart, and everything pauses for 15 minutes if LinkedIn rate limits you, but there is no daily cap.
+- **The built-in limits don't make it safe.** Removals go out at least 2 seconds apart, and everything pauses for 15 minutes if LinkedIn rate limits you. Your account can still be restricted or banned. If you get rate limited, stop for the day.
 - **It can break any day.** It uses LinkedIn's undocumented web endpoints. The tests run against a fake LinkedIn, so try it on one person first.
 
 LinkedOut is not affiliated with LinkedIn.
