@@ -43,6 +43,10 @@
       }
       return people.slice(start, start + count).map((person) => person.connection);
     },
+    async countConnections() {
+      await wait(200);
+      return people.length;
+    },
     async getDetails({ id }) {
       await wait(600);
       if (id === 'demo-10') throw new Error('Mock details failure');

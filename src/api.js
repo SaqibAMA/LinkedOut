@@ -98,6 +98,12 @@ globalThis.LinkedInApi ??= (() => {
     });
   }
 
+  async function countConnections() {
+    const { root } = await voyager('/relationships/connectionsSummary');
+    if (!Number.isInteger(root.numConnections)) throw new Error('LinkedIn did not say how many connections you have.');
+    return root.numConnections;
+  }
+
   async function fetchProfile(identity) {
     for (;;) {
       const params = new URLSearchParams({
@@ -203,5 +209,5 @@ globalThis.LinkedInApi ??= (() => {
     throw new Error(`LinkedIn did not confirm removing ${name}. Check their profile before trying again.`);
   }
 
-  return { listConnections, getDetails, removeConnection };
+  return { listConnections, countConnections, getDetails, removeConnection };
 })();

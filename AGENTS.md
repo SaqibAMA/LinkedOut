@@ -59,6 +59,6 @@ The tests load the real extension in Chromium and fake every linkedin.com reques
 
 - `manifest.json` stays at the repo root. Chrome derives the extension's identity from the folder it loads, so moving it wipes everyone's saved choices.
 - `src/api.js` and `src/app.js` are injected as classic scripts, in that order. They can't use `import`.
-- `src/api.js` is the only file that knows LinkedIn's URLs and response shapes. `demo/index.html` mocks its three functions, so change both together.
+- `src/api.js` is the only file that knows LinkedIn's URLs and response shapes. `demo/index.html` mocks its four functions, so change both together.
 - Text from LinkedIn goes in with `textContent`, never `innerHTML`.
 - `npm run demo` rebuilds `docs/` and needs `ffmpeg`. Run it when the interface changes.

@@ -65,6 +65,12 @@ test('reads plain JSON too', async () => {
   assert.deepEqual(await api.getDetails(person), { company: 'Acme', title: 'CEO', school: null });
 });
 
+test('counts connections and rejects a reply without a number', async () => {
+  replies = [{ body: { data: { numConnections: 812 } } }, { body: { data: {} } }];
+  assert.equal(await api.countConnections(), 812);
+  await assert.rejects(api.countConnections(), /how many/);
+});
+
 test('removal stops at the first confirmed success', async () => {
   replies = [{ status: 200 }];
   await api.removeConnection(person);

@@ -60,6 +60,8 @@ Removing the extension deletes them.
 A refresh deals the card you were on, checks the top of the list for new connections, then jumps back to your place.
 A removal that was not sent yet is cancelled, and that person is dealt again.
 
+The bar under the header and the "left" count show how far you are. They stay hidden if LinkedIn doesn't return your total.
+
 ## Tests and demo
 
 ```sh

@@ -21,6 +21,7 @@
   const cards = new Map();
 
   let cursor = 0;
+  let pool = null;
   let newest = null;
   let frontier = null;
   let catchingUp = false;
@@ -52,10 +53,12 @@
           <span>LinkedOut</span>
         </div>
         <div class="counts">
+          <span class="count left" data-ref="left" hidden><b data-ref="leftCount"></b> left</span>
           <span class="count removed"><b data-ref="removedCount">0</b> removed</span>
           <span class="count kept"><b data-ref="keptCount">0</b> kept</span>
         </div>
         <button class="close" data-ref="close" aria-label="Close LinkedOut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <progress data-ref="progress" aria-label="Connections gone through" hidden></progress>
         <div class="toast" data-ref="toast" hidden>
           <span data-ref="toastText"></span>
           <button data-ref="toastUndo">Undo</button>
@@ -195,6 +198,18 @@
       loadFailed = reason?.message || 'Check that you are signed in to LinkedIn, then try again.';
     }
     loading = false;
+    render();
+  }
+
+  async function countPool() {
+    if (pool !== null || !restored || loadFailed) return;
+    try {
+      await exclusive(async () => {
+        pool = (await LinkedInApi.countConnections()) + removed.size;
+      });
+    } catch {
+      return;
+    }
     render();
   }
 
@@ -477,6 +492,16 @@
     ui.toastBar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: Math.max(0, entry.due - Date.now()), fill: 'forwards' });
   }
 
+  function renderProgress(waiting) {
+    ui.left.hidden = ui.progress.hidden = pool === null;
+    if (pool === null) return;
+    const done = kept.size + removed.size + waiting;
+    const left = reachedEnd ? deck.length : Math.max(deck.length, pool - done);
+    ui.leftCount.textContent = left;
+    ui.progress.max = done + left || 1;
+    ui.progress.value = done;
+  }
+
   function render() {
     if (!isOpen()) return;
     const visible = deck.slice(0, 3);
@@ -502,6 +527,7 @@
     ui.removedCount.textContent = waiting ? `${removed.size} +${waiting}` : removed.size;
     ui.keep.disabled = ui.remove.disabled = !deck.length || Boolean(error);
     ui.undo.disabled = !history.length || Boolean(error);
+    renderProgress(waiting);
     renderToast();
     renderPanel();
   }
@@ -569,7 +595,7 @@
       dialog.focus();
       loadFailed = false;
       render();
-      load();
+      load().then(countPool);
     },
   };
 })();

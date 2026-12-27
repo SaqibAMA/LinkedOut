@@ -18,6 +18,7 @@ async function launch(t, total) {
     removals: [],
     listStarts: [],
     rateLimited: false,
+    countBroken: false,
   };
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
@@ -51,6 +52,9 @@ async function launch(t, total) {
         },
       });
     }
+    if (url.pathname.endsWith('/connectionsSummary') && !linkedin.countBroken) {
+      return route.fulfill({ json: { data: { numConnections: linkedin.people.length } } });
+    }
     if (url.pathname.endsWith('/dash/profiles')) {
       return route.fulfill({
         json: {
@@ -78,12 +82,14 @@ async function launch(t, total) {
       await openSwiper(tab.id);
     });
   const card = page.locator('.card[data-depth="0"]:not(.flying)');
+  const left = page.locator('[data-ref=leftCount]');
   const end = page.locator('.panel[data-state="end"]');
 
   return {
     linkedin,
     page,
     card,
+    left,
     toggle,
     refresh: async () => {
       await page.goto(CONNECTIONS);
@@ -97,15 +103,18 @@ async function launch(t, total) {
 }
 
 test('swipes, undoes, removes and backs off when rate limited', async (t) => {
-  const { linkedin, page, card, toggle, refresh, top } = await launch(t, 95);
+  const { linkedin, page, card, left, toggle, refresh, top } = await launch(t, 95);
   await refresh();
   assert.equal(await top(), '0');
   await card.locator('.work b').waitFor();
   assert.match(await card.innerText(), /Acme[\s\S]*CEO[\s\S]*Alder State/);
 
+  await left.getByText('95', { exact: true }).waitFor();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowLeft');
+  assert.equal(await left.textContent(), '93');
   await page.keyboard.press('z');
+  assert.equal(await left.textContent(), '94');
   assert.equal(await top(), '1');
   await page.waitForTimeout(6000);
   assert.deepEqual(linkedin.removals, []);
@@ -117,6 +126,9 @@ test('swipes, undoes, removes and backs off when rate limited', async (t) => {
   await refresh();
   assert.equal(await top(), '2');
   assert.equal(await page.locator('[data-ref=keptCount]').textContent(), '1');
+
+  await left.getByText('93', { exact: true }).waitFor();
+  assert.equal(await page.locator('progress').evaluate(({ value, max }) => `${value}/${max}`), '2/95');
 
   linkedin.rateLimited = true;
   await page.keyboard.press('ArrowLeft');
@@ -132,7 +144,7 @@ test('swipes, undoes, removes and backs off when rate limited', async (t) => {
 });
 
 test('a refresh resumes in place and deals everyone exactly once', async (t) => {
-  const { linkedin, page, refresh, top } = await launch(t, 300);
+  const { linkedin, page, left, refresh, top } = await launch(t, 300);
   const kept = [];
   const keep = async () => {
     const id = await top();
@@ -142,9 +154,12 @@ test('a refresh resumes in place and deals everyone exactly once', async (t) => 
     return true;
   };
 
+  linkedin.countBroken = true;
   await refresh();
   for (let i = 0; i < 130; i++) await keep();
   assert.equal(await top(), '130');
+  assert.equal(await left.isVisible(), false);
+  linkedin.countBroken = false;
   await page.keyboard.press('ArrowLeft');
   await keep();
 
@@ -162,6 +177,7 @@ test('a refresh resumes in place and deals everyone exactly once', async (t) => 
 
   linkedin.listStarts.length = 0;
   while (await keep());
+  assert.equal(await left.textContent(), '0');
   assert.ok(Math.min(...linkedin.listStarts.filter((start) => start > 0)) > 100);
   assert.deepEqual(kept.toSorted(), [...Array.from({ length: 300 }, (_, index) => String(index)), 'New1', 'New2'].sort());
   assert.deepEqual(linkedin.removals, []);

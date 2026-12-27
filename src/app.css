@@ -42,6 +42,9 @@ header { position: relative; display: flex; align-items: center; gap: 8px; paddi
 .counts { display: flex; gap: 8px; }
 .count { padding: 8px 14px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 14px; white-space: nowrap; }
 .count b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+progress { position: absolute; inset: auto 0 -1px; width: 100%; height: 3px; border: 0; appearance: none; background: none; }
+progress::-webkit-progress-bar { background: none; }
+progress::-webkit-progress-value { background: var(--coral); transition: inline-size .35s; }
 .close { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; background: none; }
 .close svg { width: 18px; }
 .close:hover { background: var(--soft); }
@@ -136,6 +139,8 @@ kbd { display: inline-block; min-width: 24px; margin-left: 12px; padding: 2px 6p
   .count { padding: 6px 10px; font-size: 0; }
   .count b { font-size: 14px; }
   .count::before { margin-right: 5px; font-size: 13px; color: var(--coral); content: "\2665" / ""; }
+  .count.left { font-size: 13px; }
+  .count.left::before { content: none; }
   .count.removed::before { color: var(--muted); content: "\2715" / ""; }
 }
 @media (max-height: 640px) {
@@ -154,4 +159,7 @@ kbd { display: inline-block; min-width: 24px; margin-left: 12px; padding: 2px 6p
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 440px) {
+  .brand span { display: none; }
 }
