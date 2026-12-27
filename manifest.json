@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "LinkedOut",
+  "version": "1.0.0",
+  "description": "Swipe right to keep a connection, left to remove it.",
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["https://www.linkedin.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open LinkedOut" },
+  "web_accessible_resources": [
+    { "resources": ["app.css"], "matches": ["https://www.linkedin.com/*"] }
+  ]
+}

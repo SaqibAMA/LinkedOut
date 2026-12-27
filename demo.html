@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkedOut demo</title>
+<body>
+<button onclick="LinkedInSwipe.toggle()">Open LinkedOut</button>
+<script>
+  const fail = new URLSearchParams(location.search).get('fail');
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms + Math.random() * 300));
+  const portrait = (background, skin, hair, shirt) => `data:image/svg+xml,${encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="${background}"/>
+    <circle cx="320" cy="80" r="130" fill="#fff" opacity=".18"/><path d="M40 400c0-90 70-130 160-130s160 40 160 130z" fill="${shirt}"/>
+    <path d="M165 220h70v55a35 35 0 0 1-70 0z" fill="${skin}"/><ellipse cx="200" cy="165" rx="82" ry="95" fill="${hair}"/>
+    <ellipse cx="200" cy="182" rx="64" ry="76" fill="${skin}"/><path d="M134 165c10-55 45-70 66-70s56 15 66 70c-35-5-60-20-75-40-10 20-30 35-57 40z" fill="${hair}"/>
+    <circle cx="176" cy="182" r="6"/><circle cx="224" cy="182" r="6"/><path d="M174 215q26 24 52 0" fill="none" stroke="#6b2334" stroke-width="6" stroke-linecap="round"/></svg>`)}`;
+
+  const people = [
+    ['Maya Okafor', 'Making checkout boring, in the best way', portrait('#ffb3c7', '#8d5a3b', '#20130f', '#5b2be0'), 'Copperline Pay', 'Staff Engineer', 'Alder State University', '2021-03-09'],
+    ['Theo Lindqvist', 'Product at Fernway. Previously at two startups you have not heard of, and one you have, briefly', portrait('#9fd8ff', '#f2c9a5', '#c98b3c', '#0f6b62'), 'Fernway', 'Group Product Manager', 'Halden Institute of Technology', '2019-07-22'],
+    ['Priya Raman', 'Climate hardware. Ask me about heat pumps.', null, 'Kindling Energy', 'Founder', 'Northgate College', '2022-11-02'],
+    ['Jonah Webb', 'Helping teams 10x their synergy | Speaker | Coach | Author | Dog dad | Open to connect', portrait('#ffe08a', '#e8b48d', '#5a3420', '#d6336c'), null, 'Growth Coach', null, '2017-01-15'],
+    ['Sofia Marchetti', 'Brand designer with strong opinions about kerning', portrait('#c9f2d5', '#f0c3a0', '#7a2e1d', '#ff7a2f'), 'Studio Pomelo', 'Design Director', 'Lakeshore School of Art', '2020-05-30'],
+    ['Wei Zhang', 'Distributed systems and very slow marathons', 'data:image/png;base64,broken', 'Tallgrass Cloud', 'Principal Engineer', 'Eastmoor University', '2018-09-12'],
+    ['Alexandria Featherstonehaugh-Montgomery', 'Recruiter for robotics teams', portrait('#d9c8ff', '#f5d3b8', '#b3541e', '#2a0a1c'), 'Rivet & Rye Talent', 'Senior Technical Recruiter, North America and Emerging Markets', 'The Royal Westmarch University of Applied Sciences and Letters', '2023-02-18'],
+    ['Diego Fuentes', '', portrait('#ffc9a3', '#b97a52', '#1f1512', '#1864ab'), 'Bluebird Transit', 'Data Analyst', null, '2016-10-04'],
+    ['Cher', 'Musician, not that one', null, null, null, null, null],
+    ['Amara Nwosu', 'Pediatric nurse turned health tech PM', portrait('#a5ecea', '#6f432b', '#120b09', '#ffd23f'), 'Wellspring', 'Product Manager', 'Alder State University', '2024-08-27'],
+    ['Lucas Meyer', 'Sales at Orchard CRM', portrait('#f7b9d7', '#f3cdb0', '#e0b454', '#37455c'), 'Orchard CRM', 'Account Executive', 'Brackenridge University', '2015-12-11'],
+    ['Hana Sato', 'Writes about cities, trains and noodles', portrait('#ffd1b0', '#f1cba8', '#161219', '#0aa5a0'), 'The Long Platform', 'Editor', 'Minato Bay College', '2021-06-19'],
+  ].map(([name, headline, photoUrl, company, title, school, connected], index) => ({
+    connection: { id: `demo-${index}`, name, headline, photoUrl, profileUrl: `https://example.com/people/${index}`, connectedAt: connected && Date.parse(connected) },
+    details: { company, title, school },
+  }));
+
+  let listFailed = false;
+  globalThis.LinkedInApi = {
+    async listConnections({ start, count }) {
+      await wait(700);
+      if (fail === 'list' && !listFailed) {
+        listFailed = true;
+        throw new Error('Mock list failure');
+      }
+      return people.slice(start, start + count).map((person) => person.connection);
+    },
+    async getDetails({ id }) {
+      await wait(600);
+      if (id === 'demo-10') throw new Error('Mock details failure');
+      return people.find((person) => person.connection.id === id).details;
+    },
+    async removeConnection({ id }) {
+      await wait(500);
+      if (fail === 'remove') throw new Error('LinkedIn is asking you to slow down. Try again later.');
+      people.splice(people.findIndex((person) => person.connection.id === id), 1);
+    },
+  };
+</script>
+<script src="app.js"></script>
+<script>LinkedInSwipe.toggle();</script>
+</body>
+</html>

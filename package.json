@@ -1,0 +1,13 @@
+{
+  "name": "linkedout",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node scripts/record-demo.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}
